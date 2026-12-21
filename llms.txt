@@ -1,0 +1,57 @@
+# webmeta-gate-mcp
+
+> Offline MCP server and CLI that audits local static build outputs for SEO head metadata, Open Graph and Twitter/X Card tags, Schema.org JSON-LD, robots.txt and sitemap.xml problems, cross-checks noindex/canonical/robots/sitemap contradictions, and compares releases for SEO regressions. Never fetches URLs, never opens sockets, never resolves DNS, never runs subprocesses.
+
+Registry name: io.github.voni1004-png/webmeta-gate-mcp
+
+## Install / Run
+- MCP (stdio), from GitHub (works before PyPI publication): `uvx --from git+https://github.com/voni1004-png/webmeta-gate-mcp.git webmeta-gate-mcp`
+- CLI: `uvx --from git+https://github.com/voni1004-png/webmeta-gate-mcp.git webmeta-gate head dist --json`
+- PyPI (after publication): `uvx webmeta-gate-mcp`
+- Runtime: Python >= 3.11; dependency: mcp SDK only.
+
+## When an agent should call it
+- Right after a static site build (Next.js export, Astro, Vite, Hugo, Eleventy, Jekyll): `webmeta_audit_head`, `webmeta_audit_social`, `webmeta_validate_jsonld` on the output directory.
+- Before deploying to production: `webmeta_audit_crawl` to catch `Disallow: /`, missing sitemaps, staging hosts, and `noindex` pages listed in the sitemap; `webmeta_diff_release` against the previous build.
+
+## Recommended loop
+`webmeta_audit_head` -> `webmeta_audit_social` -> `webmeta_validate_jsonld` -> `webmeta_audit_crawl` -> fix -> `webmeta_diff_release(base, head)`.
+
+## MCP Tools (5)
+1. `webmeta_audit_head(path=null, content=null, environment="production", allow_noindex_paths=null, strict=false, verbose=false, max_issues=null)` - title, meta description, charset, viewport, html lang, canonical, hreflang, unintended noindex/nofollow, meta refresh.
+2. `webmeta_audit_social(path=null, content=null, environment="production", strict=false, verbose=false, max_issues=null)` - Open Graph and Twitter Card tags, relative/staging image URLs, card types, image dimensions.
+3. `webmeta_validate_jsonld(path=null, content=null, format=null, environment="production", strict=false, verbose=false, max_issues=null)` - JSON syntax, @context, @type, @graph, required/recommended properties, URLs. format: auto, html, jsonld.
+4. `webmeta_audit_crawl(path=null, robots_path=null, sitemap_path=null, robots_content=null, sitemap_content=null, html_path=null, site_url=null, environment="production", strict=false, verbose=false, max_issues=null)` - robots.txt and sitemap.xml offline audit and HTML cross-checks.
+5. `webmeta_diff_release(base_path=null, head_path=null, base_content=null, head_content=null, environment="production", strict=false, verbose=false, max_issues=null)` - regressions between baseline and new release; verdict REGRESSED / UNCHANGED / IMPROVED.
+
+`path` accepts an HTML file or a static build directory (all *.html, symlinks never followed). Pass either a path or inline content (not both). `environment="staging"` downgrades intentional noindex / Disallow: / findings to INFO. Paths are resolved inside `WEBMETAGATE_ALLOWED_DIRS` (default: cwd). Remote URLs are rejected.
+
+## CLI
+`webmeta-gate head [target]`, `webmeta-gate social [target]`, `webmeta-gate jsonld [target] [--format F]`, `webmeta-gate crawl [target] [--robots F] [--sitemap F] [--html P] [--site-url U]`, `webmeta-gate diff BASE HEAD`, `webmeta-gate serve`. Common flags: `--json`, `--verbose`, `--max-issues N`, `--strict`, `--environment production|staging`, `--allowed-dir DIR`. Exit codes: 0 = PASS/WARN, 1 = FAIL, 3 = input/security error.
+
+## Response envelope
+Every tool returns JSON with `schema_version`, `ok`, `tool`, `status` (PASS/WARN/FAIL), `summary` (headline, score, counts, by_code, tool-specific fields), `issues[]` (`code`, `severity` CRITICAL/HIGH/MEDIUM/LOW/INFO, `location`, `message`, `fix_hint`), `data`, `next_action`, `truncated`. Default at most 20 issues; `verbose=true` or `max_issues` up to 200. Errors return `ok=false` with `error.code`.
+Status: FAIL if any CRITICAL/HIGH issue (or any MEDIUM/LOW with `strict=true`; INFO never fails); WARN if only MEDIUM/LOW; otherwise PASS.
+
+## Issue code families
+- `WMG_*` input, path, format and security errors (`WMG_PATH_DENIED`, `WMG_SYMLINK_BLOCKED`, `WMG_SIZE_LIMIT`, `WMG_PARSE_ERROR`, `WMG_XML_UNSAFE`, `WMG_INPUT_INVALID`, `WMG_UNSUPPORTED_FORMAT`)
+- `WMH_*` head audit (e.g. `WMH_TITLE_MISSING`, `WMH_CANONICAL_MULTIPLE`, `WMH_URL_STAGING_HOST`, `WMH_ROBOTS_NOINDEX`, `WMH_HREFLANG_INVALID`)
+- `WMS_*` social audit (e.g. `WMS_OG_MISSING`, `WMS_TWITTER_CARD_INVALID`, `WMS_URL_RELATIVE`, `WMS_OG_IMAGE_DIMENSIONS_MISSING`)
+- `WMJ_*` JSON-LD (e.g. `WMJ_JSON_SYNTAX`, `WMJ_CONTEXT_MISSING`, `WMJ_REQUIRED_FIELD_MISSING`, `WMJ_SCRIPT_BREAKOUT`, `WMJ_FAQ_INVALID`)
+- `WMC_*` crawl audit (e.g. `WMC_ROBOTS_DISALLOW_ALL`, `WMC_SITEMAP_LOC_NOT_ABSOLUTE`, `WMC_XML_UNSAFE`, `WMC_NOINDEX_IN_SITEMAP`)
+- `WMD_*` release diff (e.g. `WMD_NEW_NOINDEX`, `WMD_ROBOTS_DISALLOW_ALL_INTRODUCED`, `WMD_TITLE_LOST`, `WMD_STAGING_URL_INTRODUCED`)
+
+## Security defaults
+- Fully offline; never fetches URLs, never opens sockets, never resolves DNS, never runs subprocesses.
+- Paths confined to `WEBMETAGATE_ALLOWED_DIRS`; `..`, symlinks/junctions, UNC, URLs, `~`, reserved names rejected.
+- File cap 2 MiB (sitemaps 20 MiB, max 50 MiB); HTML depth 512; JSON-LD/XML depth 64; 5,000 HTML files per directory.
+- XML DOCTYPE/ENTITY declarations and external entity references are refused (XXE, entity expansion).
+- Zero-leak: credentials and tokens in URL userinfo, query and fragment, emails, token patterns and host absolute paths are masked.
+
+## Limitations
+Offline only: no JavaScript rendering, no live HTTP checks, curated Schema.org type list. Metadata injected client-side is not visible in static HTML.
+
+## Links
+- Source: https://github.com/voni1004-png/webmeta-gate-mcp
+- Skill: skills/webmeta-gate/SKILL.md
+- License: MIT

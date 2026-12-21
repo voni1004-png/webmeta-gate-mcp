@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "webmeta-gate-mcp"
+version = "0.1.0"
+description = "Offline MCP server and CLI that audits local static build outputs for SEO head metadata, Open Graph and Twitter Card tags, Schema.org JSON-LD, robots.txt and sitemap.xml problems, and compares releases for SEO regressions, without fetching any URL."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+  { name = "DG K" },
+]
+keywords = [
+  "mcp",
+  "seo",
+  "open-graph",
+  "twitter-card",
+  "json-ld",
+  "schema-org",
+  "robots-txt",
+  "sitemap",
+  "static-analysis",
+  "ai-agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+  "mcp>=1.2,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+webmeta-gate-mcp = "webmeta_gate_mcp.server:main"
+webmeta-gate = "webmeta_gate_mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/voni1004-png/webmeta-gate-mcp"
+Repository = "https://github.com/voni1004-png/webmeta-gate-mcp"
+Issues = "https://github.com/voni1004-png/webmeta-gate-mcp/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/webmeta_gate_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/skills",
+  "/README.md",
+  "/README.ko.md",
+  "/llms.txt",
+  "/server.json",
+  "/smithery.yaml",
+  "/mcp.json",
+  "/.mcp.json",
+  "/.github",
+  "/LICENSE",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

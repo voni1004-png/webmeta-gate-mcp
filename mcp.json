@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "webmeta-gate": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/voni1004-png/webmeta-gate-mcp.git",
+        "webmeta-gate-mcp"
+      ],
+      "env": {
+        "WEBMETAGATE_ALLOWED_DIRS": "."
+      }
+    }
+  }
+}

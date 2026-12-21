@@ -1,0 +1,25 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      allowedDirs:
+        type: string
+        description: "Optional allow-list of folders the server may read, separated by the OS path separator (WEBMETAGATE_ALLOWED_DIRS)."
+      maxFileBytes:
+        type: integer
+        description: "Optional size cap for input files in bytes (WEBMETAGATE_MAX_FILE_BYTES; default and maximum 2097152)."
+      maxSitemapBytes:
+        type: integer
+        description: "Optional size cap for sitemap XML files in bytes (WEBMETAGATE_MAX_SITEMAP_BYTES; default 20971520, maximum 52428800)."
+  commandFunction: |-
+    (config) => ({
+      command: "uvx",
+      args: ["--from", "git+https://github.com/voni1004-png/webmeta-gate-mcp.git", "webmeta-gate-mcp"],
+      env: {
+        ...(config.allowedDirs ? { WEBMETAGATE_ALLOWED_DIRS: config.allowedDirs } : {}),
+        ...(config.maxFileBytes ? { WEBMETAGATE_MAX_FILE_BYTES: String(config.maxFileBytes) } : {}),
+        ...(config.maxSitemapBytes ? { WEBMETAGATE_MAX_SITEMAP_BYTES: String(config.maxSitemapBytes) } : {})
+      }
+    })

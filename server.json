@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.voni1004-png/webmeta-gate-mcp",
+  "title": "webmeta-gate MCP",
+  "description": "Offline SEO, social metadata, JSON-LD and crawl gate for AI agents: audit HTML head metadata, Open Graph/Twitter Cards, Schema.org JSON-LD, robots.txt and sitemap.xml in local static builds, and diff releases for SEO regressions, without fetching URLs.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/voni1004-png/webmeta-gate-mcp",
+  "repository": {
+    "url": "https://github.com/voni1004-png/webmeta-gate-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "webmeta-gate-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "WEBMETAGATE_ALLOWED_DIRS",
+          "description": "Optional OS-separated allow-list of folders the server may read (defaults to current working directory).",
+          "isRequired": false
+        },
+        {
+          "name": "WEBMETAGATE_MAX_FILE_BYTES",
+          "description": "Optional size cap for input files in bytes (default and maximum 2097152).",
+          "isRequired": false
+        },
+        {
+          "name": "WEBMETAGATE_MAX_SITEMAP_BYTES",
+          "description": "Optional size cap for sitemap XML files in bytes (default 20971520, maximum 52428800).",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
