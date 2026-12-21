@@ -3,6 +3,8 @@
 [![smithery badge](https://smithery.ai/badge/webmeta-gate-mcp)](https://smithery.ai/server/webmeta-gate-mcp)
 [![Glama](https://glama.ai/mcp/servers/voni1004-png/webmeta-gate-mcp/badges/score.svg)](https://glama.ai/mcp/servers/voni1004-png/webmeta-gate-mcp)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voni1004-png-webmeta-gate-mcp-448424d5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voni1004-png-webmeta-gate-mcp-448424d5)
+
 Offline MCP server and CLI that gates **SEO and social metadata of local static build outputs**. It audits HTML `<head>` metadata, Open Graph and Twitter/X Card tags, Schema.org JSON-LD, `robots.txt` and `sitemap.xml` (including sitemap indexes), cross-checks `noindex`/canonical/robots/sitemap contradictions, and compares a new release with a baseline to catch SEO regressions such as a staging `noindex` or `Disallow: /` leaking into production. It never fetches a URL, never opens sockets, never resolves DNS and never runs subprocesses, so SSRF is impossible by design.
 
 mcp-name: io.github.voni1004-png/webmeta-gate-mcp

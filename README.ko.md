@@ -2,6 +2,8 @@
 
 [![Glama](https://glama.ai/mcp/servers/voni1004-png/webmeta-gate-mcp/badges/score.svg)](https://glama.ai/mcp/servers/voni1004-png/webmeta-gate-mcp)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voni1004-png-webmeta-gate-mcp-448424d5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voni1004-png-webmeta-gate-mcp-448424d5)
+
 로컬 정적 빌드 산출물의 **SEO·소셜 메타데이터**를 검사하는 오프라인 MCP 서버 겸 CLI입니다. HTML `<head>` 메타, Open Graph·Twitter/X 카드, Schema.org JSON-LD, `robots.txt`·`sitemap.xml`(사이트맵 인덱스 포함)을 감사하고, `noindex`·canonical·robots·sitemap 사이의 모순을 교차 검사하며, 이전 릴리스와 비교해 스테이징 `noindex`나 `Disallow: /`가 프로덕션에 섞이는 등의 SEO 회귀를 잡아냅니다. URL을 가져오지 않고, 소켓·DNS·서브프로세스를 전혀 사용하지 않아 SSRF가 원천적으로 불가능합니다.
 
 mcp-name: io.github.voni1004-png/webmeta-gate-mcp
